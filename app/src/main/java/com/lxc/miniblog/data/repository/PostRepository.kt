@@ -1,12 +1,19 @@
 package com.lxc.miniblog.data.repository
 
+import com.lxc.miniblog.data.local.dao.FavoritePostDao
+import com.lxc.miniblog.data.local.entity.FavoritePostEntity
 import com.lxc.miniblog.data.remote.api.PostApiService
 import com.lxc.miniblog.domain.result.ApiResult
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.SerializationException
 import retrofit2.Response
 
-class PostRepository(private val postApiService: PostApiService) {
+class PostRepository(
+    private val postApiService: PostApiService,
+) {
+
+
 
     suspend fun getPosts() = safeApiCall { postApiService.getPosts() }
     suspend fun getPostById(id: Int) = safeApiCall { postApiService.getPostById(id) }

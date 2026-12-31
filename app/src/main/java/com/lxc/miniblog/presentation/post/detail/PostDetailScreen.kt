@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Preview
@@ -49,7 +50,6 @@ fun PostDetailScreen(postId: Int, onBack: () -> Unit) {
         factory = PostDetailViewModel.factory(postId)
     )
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
-    var favorite by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             Row(
@@ -61,12 +61,12 @@ fun PostDetailScreen(postId: Int, onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    modifier = Modifier.clickable(onClick = onBack),
-                    text = "‹",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                IconButton(onClick = { onBack() }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "返回"
+                    )
+                }
 
                 Text(
                     text = "文章详情",
@@ -74,17 +74,24 @@ fun PostDetailScreen(postId: Int, onBack: () -> Unit) {
                     fontWeight = FontWeight.Bold
                 )
 
-                IconButton(onClick = { favorite = !favorite }) {
-                    if (favorite) {
-                        Icon(imageVector = Icons.Default.Bookmark, contentDescription = "收藏")
-                    } else {
-                        Icon(
-                            imageVector = Icons.Outlined.Bookmark,
-                            contentDescription = "取消收藏",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                uiState.value.isFavorite?.let { isFav ->
+                    IconButton(onClick = { viewModel.toggleFavorite() }) {
+                        if (isFav) {
+                            Icon(
+                                imageVector = Icons.Default.Bookmark,
+                                contentDescription = "取消收藏",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Outlined.Bookmark,
+                                contentDescription = "收藏",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
-                }
+                } ?: Spacer(modifier = Modifier.size(48.dp)) // 占位防止布局跳变
+
             }
         }
     ) { paddingValues ->
@@ -96,11 +103,13 @@ fun PostDetailScreen(postId: Int, onBack: () -> Unit) {
             contentAlignment = Alignment.Center
         ) {
 
-            when (val state = uiState.value) {
-                is PostDetailUiState.Loading -> PostDetailLoading()
-                is PostDetailUiState.Success -> PostDetailContent(post = state.data)
-                is PostDetailUiState.Error -> PostDetailError(
-                    message = state.message,
+            if (uiState.value.isLoading) {
+                PostDetailLoading()
+            } else if (uiState.value.post != null) {
+                PostDetailContent(post = uiState.value.post!!)
+            } else if (uiState.value.error != null) {
+                PostDetailError(
+                    message = uiState.value.error!!,
                     onRetry = { viewModel.getPostById() })
             }
         }
