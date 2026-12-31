@@ -35,7 +35,7 @@ import com.lxc.miniblog.model.Post
 
 
 @Composable
-fun PostListScreen(paddingValues: PaddingValues, onPostClick: (Int) -> Unit) {
+fun PostListScreen(paddingValues: PaddingValues, onPostClick: (Post) -> Unit) {
     val viewModel = viewModel<PostListViewModel>(factory = PostListViewModel.Factory)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -55,7 +55,7 @@ fun PostListScreen(paddingValues: PaddingValues, onPostClick: (Int) -> Unit) {
 }
 
 @Composable
-fun PostListContent(data: List<Post>, onPostClick: (Int) -> Unit) {
+fun PostListContent(data: List<Post>, onPostClick: (Post) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -100,11 +100,11 @@ fun PostListContent(data: List<Post>, onPostClick: (Int) -> Unit) {
 }
 
 @Composable
-fun PostItem(post: Post, onPostClick: (Int) -> Unit) {
+fun PostItem(post: Post, onPostClick: (Post) -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onPostClick(post.id) },
+            .clickable { onPostClick(post) },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface

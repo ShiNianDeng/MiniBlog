@@ -8,7 +8,11 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.lxc.miniblog.data.local.dao.FavoritePostDao
 import com.lxc.miniblog.data.local.entity.FavoritePostEntity
 
-@Database(version = 1, entities = [FavoritePostEntity::class])
+@Database(
+    version = 2,
+    entities = [FavoritePostEntity::class],
+    exportSchema = true
+)
 abstract class MiniBlogDatabase : RoomDatabase() {
     abstract fun getFavoritePostDao(): FavoritePostDao
 
@@ -23,6 +27,7 @@ abstract class MiniBlogDatabase : RoomDatabase() {
                     "mydb.db"
                 )
                     .setDriver(AndroidSQLiteDriver())
+                    .addMigrations(MIGRATION_1_2)
                     .fallbackToDestructiveMigration(dropAllTables = true)   // 仅限开发阶段
                     .build()
                     .also { instance = it }

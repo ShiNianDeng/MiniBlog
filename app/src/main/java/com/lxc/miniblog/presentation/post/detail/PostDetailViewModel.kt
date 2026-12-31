@@ -10,6 +10,7 @@ import com.lxc.miniblog.data.remote.NetworkModule
 import com.lxc.miniblog.data.repository.FavoriteRepository
 import com.lxc.miniblog.data.repository.PostRepository
 import com.lxc.miniblog.domain.result.ApiResult
+import com.lxc.miniblog.model.Post
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,8 +18,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class PostDetailViewModel(
-    private val postId: Int,
-    private val postRepository: PostRepository, private val favoriteRepository: FavoriteRepository
+    private val post: Post,
+    private val postRepository: PostRepository,
+    private val favoriteRepository: FavoriteRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PostDetailUiState())
     val uiState: StateFlow<PostDetailUiState> = _uiState.asStateFlow()
@@ -29,11 +31,11 @@ class PostDetailViewModel(
     }
 
     companion object {
-        fun factory(postId: Int) = viewModelFactory {
+        fun factory(post: Post) = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY])
                 PostDetailViewModel(
-                    postId,
+                    post,
                     PostRepository(NetworkModule.postApiService),
                     FavoriteRepository(MiniBlogDatabase.getDatabase(app).getFavoritePostDao())
                 )
@@ -45,13 +47,13 @@ class PostDetailViewModel(
     fun toggleFavorite() {
         val currentStatus = _uiState.value.isFavorite ?: return
         viewModelScope.launch {
-            favoriteRepository.toggleFavoritePost(postId)
+            favoriteRepository.toggleFavoritePost(post)
         }
     }
 
     fun getFavoriteStatus() {
         viewModelScope.launch {
-            favoriteRepository.isFavoritePost(postId).collect { isFavorite ->
+            favoriteRepository.isFavoritePost(post.id).collect { isFavorite ->
                 _uiState.value = _uiState.value.copy(isFavorite = isFavorite)
             }
         }
@@ -60,7 +62,7 @@ class PostDetailViewModel(
     fun getPostById() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            when (val result = postRepository.getPostById(postId)) {
+            when (val result = postRepository.getPostById(post.id)) {
                 is ApiResult.Success -> _uiState.value =
                     _uiState.value.copy(post = result.data, isLoading = false)
 

@@ -7,6 +7,7 @@ import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Transaction
 import com.lxc.miniblog.data.local.entity.FavoritePostEntity
+import com.lxc.miniblog.model.Post
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -14,21 +15,18 @@ interface FavoritePostDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addPost(favoritePostEntity: FavoritePostEntity)
 
-    @Delete
-    suspend fun deletePost(favoritePostEntity: FavoritePostEntity)
-
     @Query(
         "SELECT EXISTS(SELECT 1 FROM favorite_posts WHERE postId = :postId)"
     )
-     fun observeFavoriteStatus(postId: Int): Flow<Boolean>
+    fun observeFavoriteStatus(postId: Int): Flow<Boolean>
 
     @Transaction
-    suspend fun toggleFavorite(postId: Int): Boolean {
-        return if (isFavoriteNow(postId)) {
-            deleteById(postId)
+    suspend fun toggleFavorite(post: Post): Boolean {
+        return if (isFavoriteNow(post.id)) {
+            deleteById(post.id)
             false
         } else {
-            addPost(FavoritePostEntity(postId))
+            addPost(FavoritePostEntity(post.id, post.userId, post.title, post.body))
             true
         }
     }

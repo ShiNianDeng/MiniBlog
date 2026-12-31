@@ -2,23 +2,24 @@ package com.lxc.miniblog.data.repository
 
 import com.lxc.miniblog.data.local.dao.FavoritePostDao
 import com.lxc.miniblog.data.local.entity.FavoritePostEntity
+import com.lxc.miniblog.model.Post
 import kotlinx.coroutines.flow.Flow
 
 class FavoriteRepository(private val favoritePostDao: FavoritePostDao) {
-    suspend fun addFavoritePost(postId: Int) {
-        favoritePostDao.addPost(FavoritePostEntity(postId))
+    suspend fun addFavoritePost(post: Post) {
+        favoritePostDao.addPost(FavoritePostEntity(post.id,post.userId,post.title,post.body))
     }
 
-    suspend fun deleteFavoritePost(postId: Int) {
-        favoritePostDao.deletePost(FavoritePostEntity(postId))
+    suspend fun deleteFavoritePost(post: Post) {
+        favoritePostDao.deleteById(post.id)
     }
 
     fun isFavoritePost(postId: Int): Flow<Boolean> {
         return favoritePostDao.observeFavoriteStatus(postId)
     }
 
-    suspend fun toggleFavoritePost(postId: Int) {
-        favoritePostDao.toggleFavorite(postId)
+    suspend fun toggleFavoritePost(post: Post) {
+        favoritePostDao.toggleFavorite(post)
     }
 
 }
