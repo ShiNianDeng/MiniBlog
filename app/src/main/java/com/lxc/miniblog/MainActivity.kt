@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
 object PostList
 
 @Serializable
-data class PostDetail(val post: Post) // 类型按 Post 来定
+data class PostDetail(val postId: Int) // 类型按 Post 来定
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,13 +35,13 @@ class MainActivity : ComponentActivity() {
                     NavHost(navController = navController, startDestination = PostList) {
                         composable<PostList> {
                             PostListScreen(innerPadding, onPostClick = {
-                                navController.navigate(PostDetail(post = it))
+                                navController.navigate(PostDetail(postId = it.id))
                             })
                         }
 
                         composable<PostDetail> { entry ->
-                            val post = entry.toRoute<PostDetail>().post
-                            PostDetailScreen(post,onBack = {navController.popBackStack()})
+                            val postId = entry.toRoute<PostDetail>().postId
+                            PostDetailScreen(postId,onBack = {navController.popBackStack()})
                         }
                     }
                 }

@@ -45,9 +45,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lxc.miniblog.model.Post
 
 @Composable
-fun PostDetailScreen(post: Post, onBack: () -> Unit) {
+fun PostDetailScreen(postId: Int, onBack: () -> Unit) {
     val viewModel = viewModel<PostDetailViewModel>(
-        factory = PostDetailViewModel.factory(post)
+        factory = PostDetailViewModel.factory(postId)
     )
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
     Scaffold(

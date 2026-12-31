@@ -21,12 +21,12 @@ interface FavoritePostDao {
     fun observeFavoriteStatus(postId: Int): Flow<Boolean>
 
     @Transaction
-    suspend fun toggleFavorite(post: Post): Boolean {
-        return if (isFavoriteNow(post.id)) {
-            deleteById(post.id)
+    suspend fun toggleFavorite(favoritePostEntity: FavoritePostEntity): Boolean {
+        return if (isFavoriteNow(favoritePostEntity.postId)) {
+            deleteById(favoritePostEntity.postId)
             false
         } else {
-            addPost(FavoritePostEntity(post.id, post.userId, post.title, post.body))
+            addPost(favoritePostEntity)
             true
         }
     }

@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class PostDetailViewModel(
-    private val post: Post,
+    private val postId: Int,
     private val postRepository: PostRepository,
     private val favoriteRepository: FavoriteRepository
 ) : ViewModel() {
@@ -31,11 +31,11 @@ class PostDetailViewModel(
     }
 
     companion object {
-        fun factory(post: Post) = viewModelFactory {
+        fun factory(postId: Int) = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY])
                 PostDetailViewModel(
-                    post,
+                    postId,
                     PostRepository(NetworkModule.postApiService),
                     FavoriteRepository(MiniBlogDatabase.getDatabase(app).getFavoritePostDao())
                 )
@@ -45,7 +45,8 @@ class PostDetailViewModel(
 
 
     fun toggleFavorite() {
-        val currentStatus = _uiState.value.isFavorite ?: return
+        val post = _uiState.value.post ?: return
+
         viewModelScope.launch {
             favoriteRepository.toggleFavoritePost(post)
         }
@@ -53,7 +54,7 @@ class PostDetailViewModel(
 
     fun getFavoriteStatus() {
         viewModelScope.launch {
-            favoriteRepository.isFavoritePost(post.id).collect { isFavorite ->
+            favoriteRepository.isFavoritePost(postId).collect { isFavorite ->
                 _uiState.value = _uiState.value.copy(isFavorite = isFavorite)
             }
         }
@@ -62,7 +63,7 @@ class PostDetailViewModel(
     fun getPostById() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            when (val result = postRepository.getPostById(post.id)) {
+            when (val result = postRepository.getPostById(postId)) {
                 is ApiResult.Success -> _uiState.value =
                     _uiState.value.copy(post = result.data, isLoading = false)
 

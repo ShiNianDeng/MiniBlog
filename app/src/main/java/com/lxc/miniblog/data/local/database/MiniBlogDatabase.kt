@@ -9,7 +9,7 @@ import com.lxc.miniblog.data.local.dao.FavoritePostDao
 import com.lxc.miniblog.data.local.entity.FavoritePostEntity
 
 @Database(
-    version = 2,
+    version = 4,
     entities = [FavoritePostEntity::class],
     exportSchema = true
 )
@@ -27,7 +27,7 @@ abstract class MiniBlogDatabase : RoomDatabase() {
                     "mydb.db"
                 )
                     .setDriver(AndroidSQLiteDriver())
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .fallbackToDestructiveMigration(dropAllTables = true)   // 仅限开发阶段
                     .build()
                     .also { instance = it }

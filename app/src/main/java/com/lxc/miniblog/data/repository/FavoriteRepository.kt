@@ -19,7 +19,7 @@ class FavoriteRepository(private val favoritePostDao: FavoritePostDao) {
     }
 
     suspend fun toggleFavoritePost(post: Post) {
-        favoritePostDao.toggleFavorite(post)
+        favoritePostDao.toggleFavorite(FavoritePostEntity(post.id,post.userId,post.title,post.body))
     }
 
 }
