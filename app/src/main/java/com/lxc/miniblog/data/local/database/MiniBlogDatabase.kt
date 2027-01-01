@@ -15,7 +15,6 @@ import com.lxc.miniblog.data.local.entity.FavoritePostEntity
 )
 abstract class MiniBlogDatabase : RoomDatabase() {
     abstract fun getFavoritePostDao(): FavoritePostDao
-
     companion object {
         @Volatile
         private var instance: MiniBlogDatabase? = null

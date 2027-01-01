@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,14 +34,12 @@ import com.lxc.miniblog.model.Post
 
 
 @Composable
-fun PostListScreen(paddingValues: PaddingValues, onPostClick: (Post) -> Unit) {
+fun PostListScreen(onPostClick: (Post) -> Unit) {
     val viewModel = viewModel<PostListViewModel>(factory = PostListViewModel.Factory)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         when (val state = uiState) {
@@ -51,7 +48,6 @@ fun PostListScreen(paddingValues: PaddingValues, onPostClick: (Post) -> Unit) {
             is PostListUiState.Error -> ErrorScreen(state.message, onRetry = { viewModel.getPosts() })
         }
     }
-
 }
 
 @Composable
@@ -61,33 +57,11 @@ fun PostListContent(data: List<Post>, onPostClick: (Post) -> Unit) {
             .fillMaxSize()
             .padding(horizontal = 20.dp)
     ) {
-        // 页面标题
-        Column(
-            modifier = Modifier.padding(
-                top = 24.dp,
-                bottom = 20.dp
-            )
-        ) {
-            Text(
-                text = "文章广场",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = "探索最新文章，发现有趣的内容",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
         // 文章列表
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = PaddingValues(bottom = 24.dp)
+            contentPadding = PaddingValues(top = 20.dp, bottom = 24.dp)
         ) {
             items(
                 items = data,
