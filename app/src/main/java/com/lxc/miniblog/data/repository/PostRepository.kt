@@ -12,9 +12,6 @@ import retrofit2.Response
 class PostRepository(
     private val postApiService: PostApiService,
 ) {
-
-
-
     suspend fun getPosts() = safeApiCall { postApiService.getPosts() }
     suspend fun getPostById(id: Int) = safeApiCall { postApiService.getPostById(id) }
 

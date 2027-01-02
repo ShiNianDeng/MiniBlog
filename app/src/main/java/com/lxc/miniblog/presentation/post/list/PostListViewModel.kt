@@ -32,7 +32,14 @@ class PostListViewModel(val postRepository: PostRepository) : ViewModel() {
         viewModelScope.launch {
             _uiState.value = PostListUiState.Loading
             when (val result = postRepository.getPosts()) {
-                is ApiResult.Success -> _uiState.value = PostListUiState.Success(result.data)
+                is ApiResult.Success -> _uiState.value =
+                    if (result.data.isEmpty()) {
+                        PostListUiState.Error("暂时没有文章")
+                    } else {
+                        PostListUiState.Success(result.data)
+                    }
+
+
                 is ApiResult.EmptyBody -> _uiState.value =
                     PostListUiState.Error("服务器没有返回文章数据")
 
